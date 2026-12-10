@@ -5,6 +5,8 @@ use App\Config\Env;
 use App\Utils\Csrf;
 use App\Utils\Icon;
 use App\Utils\Security;
+
+$showExamplePasswords = in_array(Env::get('APP_ENV', 'local'), ['local', 'development'], true);
 ?>
 <main class="auth-card">
     <header class="auth-header">
@@ -76,15 +78,16 @@ use App\Utils\Security;
         </button>
     </form>
 
-    <?php if (in_array(Env::get('APP_ENV', 'local'), ['local', 'development'], true)): ?>
-    <section class="auth-demo-accounts" aria-label="Usuarios registrados en el sistema">
-        <h2 class="demo-accounts-title" style="font-size: 0.8125rem; font-weight: 700; margin: 0 0 0.85rem 0;">Cuentas de ejemplo</h2>
+    <section class="auth-demo-accounts" aria-label="Accesos rápidos de usuario">
+        <h2 class="demo-accounts-title" style="font-size: 0.8125rem; font-weight: 700; margin: 0 0 0.85rem 0;">Elegir usuario</h2>
         <div class="demo-cards-container">
             <button
                 type="button"
                 class="demo-account-card"
                 data-username="admin"
+                <?php if ($showExamplePasswords): ?>
                 data-password="admin123"
+                <?php endif; ?>
                 title="Autocompletar como Administrador"
             >
                 <header class="demo-card-header">
@@ -92,15 +95,18 @@ use App\Utils\Security;
                     <em class="demo-fill-action">Rellenar</em>
                 </header>
                 <p class="demo-card-user"><strong>Usuario:</strong> <code>admin</code></p>
+                <?php if ($showExamplePasswords): ?>
                 <p class="demo-card-pass"><strong>Clave:</strong> <code>admin123</code></p>
-                <small class="demo-card-name">Dylan Hernández (Admin)</small>
+                <?php endif; ?>
             </button>
 
             <button
                 type="button"
                 class="demo-account-card"
                 data-username="operario"
+                <?php if ($showExamplePasswords): ?>
                 data-password="operario123"
+                <?php endif; ?>
                 title="Autocompletar como Operario POS"
             >
                 <header class="demo-card-header">
@@ -108,16 +114,16 @@ use App\Utils\Security;
                     <em class="demo-fill-action">Rellenar</em>
                 </header>
                 <p class="demo-card-user"><strong>Usuario:</strong> <code>operario</code></p>
+                <?php if ($showExamplePasswords): ?>
                 <p class="demo-card-pass"><strong>Clave:</strong> <code>operario123</code></p>
-                <small class="demo-card-name">Carlos Rodríguez (Caja)</small>
+                <?php endif; ?>
             </button>
         </div>
     </section>
-    <?php endif; ?>
 
     <footer class="auth-footer">
         <small>Comidas XYZ &copy; <?= date('Y') ?> &bull; Sistema Centralizado de Menús y Facturación</small>
     </footer>
 </main>
 
-<script src="/assets/js/login.js"></script>
+<script src="/assets/js/login.js?v=2"></script>
