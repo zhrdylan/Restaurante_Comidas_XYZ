@@ -11,6 +11,4 @@ COPY src ./src
 COPY views ./views
 COPY vendor ./vendor
 
-COPY database ./database
-
-CMD ["sh", "-c", "php /app/database/import.php; exec frankenphp run --config /etc/caddy/Caddyfile"]
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
