@@ -1,0 +1,12 @@
+# D:\Proyectos\Restaurante XYZ\Web/.htaccess
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [L]
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
+
+# Impedir listado de directorios y acceso a archivos confidenciales
+Options -Indexes
+<FilesMatch "^\.env|composer\.(json|lock)$">
+    Require all denied
+</FilesMatch>
