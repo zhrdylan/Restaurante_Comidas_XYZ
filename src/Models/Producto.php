@@ -11,21 +11,34 @@ use PDO;
  */
 class Producto extends BaseModel
 {
+    public const COSTO_MAXIMO = 99999999.99;
+    public const TIEMPO_MAXIMO = 4294967295;
+
     /**
      * Calcula con exactitud financiera el Costo Después de IVA.
      * Fórmula oficial: costo_despues_iva = round(costo_antes_iva * (1 + %iva / 100), 2, PHP_ROUND_HALF_UP)
      */
     public static function calcularCostoDespuesIva(float $costoAntesIva, float $porcentajeIva): float
     {
-        if ($costoAntesIva <= 0) {
-            throw new InvalidArgumentException("El costo antes de IVA debe ser mayor a cero.");
+        if (!is_finite($costoAntesIva) || $costoAntesIva < 0.01 || $costoAntesIva > self::COSTO_MAXIMO
+            || round($costoAntesIva, 2) !== $costoAntesIva) {
+            throw new InvalidArgumentException("El costo antes de IVA debe estar entre 0.01 y 99,999,999.99, con hasta dos decimales.");
         }
-        if ($porcentajeIva < 0) {
-            throw new InvalidArgumentException("El porcentaje de IVA no puede ser negativo.");
+        if (!is_finite($porcentajeIva) || $porcentajeIva < 0 || $porcentajeIva > 100
+            || round($porcentajeIva, 2) !== $porcentajeIva) {
+            throw new InvalidArgumentException("El porcentaje de IVA debe estar entre 0 y 100, con hasta dos decimales.");
         }
 
-        $factor = 1 + ($porcentajeIva / 100);
-        return round($costoAntesIva * $factor, 2, PHP_ROUND_HALF_UP);
+        $costoCentavos = (int)round($costoAntesIva * 100);
+        $ivaCentesimas = (int)round($porcentajeIva * 100);
+        // Sumar medio centavo antes de la división entera aplica el redondeo hacia arriba en los empates.
+        $totalCentavos = intdiv($costoCentavos * (10000 + $ivaCentesimas) + 5000, 10000);
+        $total = $totalCentavos / 100;
+        if ($total > self::COSTO_MAXIMO) {
+            throw new InvalidArgumentException("El costo después de IVA no puede superar 99,999,999.99.");
+        }
+
+        return $total;
     }
 
     /**
@@ -293,19 +306,9 @@ class Producto extends BaseModel
             throw new InvalidArgumentException("El nombre del plato o bebida es obligatorio.");
         }
 
-        $costo = (float)($data['costo_antes_iva'] ?? 0);
-        if ($costo <= 0) {
-            throw new InvalidArgumentException("El costo antes de IVA debe ser mayor a cero.");
-        }
-
-        $iva = (float)($data['porcentaje_iva'] ?? -1);
-        if ($iva < 0) {
-            throw new InvalidArgumentException("El porcentaje de IVA no puede ser negativo.");
-        }
-
         $tiempo = (int)($data['tiempo_preparacion'] ?? 0);
-        if ($tiempo <= 0) {
-            throw new InvalidArgumentException("El tiempo estimado de preparación debe ser mayor a cero minutos.");
+        if ($tiempo < 1 || $tiempo > self::TIEMPO_MAXIMO) {
+            throw new InvalidArgumentException("El tiempo de preparación debe estar entre 1 y 4,294,967,295 minutos.");
         }
     }
 }

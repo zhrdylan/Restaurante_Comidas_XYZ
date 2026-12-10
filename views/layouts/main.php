@@ -12,7 +12,7 @@ require __DIR__ . '/header.php';
 
     <main class="main-wrapper">
         <header class="main-header">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div class="main-heading">
                 <button type="button" id="btn-toggle-sidebar" class="btn-hamburger" aria-label="Alternar menú lateral" title="Alternar menú lateral">
                     <?= Icon::render('hamburger', '', 20) ?>
                 </button>

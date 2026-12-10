@@ -8,7 +8,6 @@ use App\Router\Request;
 use App\Router\Response;
 use App\Utils\Session;
 use InvalidArgumentException;
-use PDOException;
 use Throwable;
 
 /**
@@ -242,14 +241,42 @@ class ProductoController extends BaseController
      */
     private function extraerDatosRequest(Request $request): array
     {
-        return [
-            'codigo_unico'       => trim((string)$request->post('codigo_unico', '')),
-            'nombre'             => trim((string)$request->post('nombre', '')),
-            'costo_antes_iva'    => (float)$request->post('costo_antes_iva', 0),
-            'porcentaje_iva'     => (float)$request->post('porcentaje_iva', 0),
-            'tiempo_preparacion' => (int)$request->post('tiempo_preparacion', 0),
-            'descripcion'        => trim((string)$request->post('descripcion', '')),
-            'activo'             => $request->post('activo') !== null ? (bool)$request->post('activo') : true,
+        $data = [];
+        foreach ([
+            'codigo_unico' => ['El código único', 30],
+            'nombre' => ['El nombre', 120],
+            'descripcion' => ['La descripción', 255],
+        ] as $campo => [$etiqueta, $maximo]) {
+            $valor = $request->post($campo);
+            if (!is_string($valor) || trim($valor) === '' || !mb_check_encoding($valor, 'UTF-8')
+                || mb_strlen(trim($valor), 'UTF-8') > $maximo) {
+                throw new InvalidArgumentException("{$etiqueta} debe contener entre 1 y {$maximo} caracteres.");
+            }
+            $data[$campo] = trim($valor);
+        }
+
+        $costo = $request->post('costo_antes_iva');
+        $iva = $request->post('porcentaje_iva');
+        if (!is_numeric($costo) || !is_numeric($iva)) {
+            throw new InvalidArgumentException('Ingrese un costo antes de IVA y un porcentaje de IVA válidos.');
+        }
+
+        $tiempo = $request->post('tiempo_preparacion');
+        if (!is_numeric($tiempo) || floor((float)$tiempo) !== (float)$tiempo
+            || (float)$tiempo < 1 || (float)$tiempo > Producto::TIEMPO_MAXIMO) {
+            throw new InvalidArgumentException('Ingrese un tiempo de preparación válido en minutos enteros.');
+        }
+
+        $activo = $request->post('activo', true);
+        if (!in_array($activo, [true, false, 1, 0, '1', '0'], true)) {
+            throw new InvalidArgumentException('Seleccione un estado operativo válido.');
+        }
+
+        return $data + [
+            'costo_antes_iva'    => (float)$costo,
+            'porcentaje_iva'     => (float)$iva,
+            'tiempo_preparacion' => (int)(float)$tiempo,
+            'activo'             => (bool)$activo,
         ];
     }
 }

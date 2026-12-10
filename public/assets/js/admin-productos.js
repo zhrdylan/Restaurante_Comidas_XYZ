@@ -35,19 +35,23 @@ function initCalculoIva(idCosto, idIva, idTotal) {
     }
 
     const calcular = () => {
-        const costo = parseFloat(inputCosto.value);
-        const iva = parseFloat(inputIva.value);
-
-        if (isNaN(costo) || costo <= 0) {
+        inputCosto.setCustomValidity('');
+        if (!inputCosto.validity.valid || !inputIva.validity.valid || !inputCosto.value || !inputIva.value) {
             inputTotal.value = '';
             return;
         }
 
-        const porcentajeIva = isNaN(iva) || iva < 0 ? 0 : iva;
-        const total = costo * (1 + (porcentajeIva / 100));
+        const costoCentavos = Math.round(Number(inputCosto.value) * 100);
+        const ivaCentesimas = Math.round(Number(inputIva.value) * 100);
+        const totalCentavos = Math.round(costoCentavos * (10000 + ivaCentesimas) / 10000);
 
-        // Formato financiero con 2 decimales
-        inputTotal.value = '$ ' + total.toLocaleString('en-US', {
+        if (inputCosto.max && totalCentavos > Math.round(Number(inputCosto.max) * 100)) {
+            inputCosto.setCustomValidity('El costo después de IVA no puede superar 99,999,999.99.');
+            inputTotal.value = '';
+            return;
+        }
+
+        inputTotal.value = '$ ' + (totalCentavos / 100).toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Models\Producto;
 use App\Utils\Csrf;
 use App\Utils\Icon;
 use App\Utils\Security;
@@ -10,7 +11,7 @@ $costoAntesIva = $producto['costo_antes_iva'] ?? '';
 $porcentajeIva = $producto['porcentaje_iva'] ?? '19.00';
 $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
 ?>
-<article class="card" style="max-width: 800px; margin: 0 auto;">
+<article class="card product-form-card">
     <header class="card-header">
         <div>
             <h2 class="card-title"><?= $esEdicion ? 'Editar Producto' : 'Registrar Nuevo Producto' ?></h2>
@@ -30,7 +31,7 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
         <?= Csrf::inputField() ?>
 
         <div class="form-grid-2">
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="codigo_unico" class="form-label">Código Único (Alfanumérico) <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <input
                     type="text"
@@ -44,7 +45,7 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 >
             </fieldset>
 
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="nombre" class="form-label">Nombre del Plato / Bebida <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <input
                     type="text"
@@ -58,12 +59,13 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 >
             </fieldset>
 
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="costo_antes_iva" class="form-label">Costo Antes de IVA ($) <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <input
                     type="number"
                     step="0.01"
                     min="0.01"
+                    max="<?= Producto::COSTO_MAXIMO ?>"
                     id="costo_antes_iva"
                     name="costo_antes_iva"
                     class="form-control font-mono"
@@ -73,7 +75,7 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 >
             </fieldset>
 
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="porcentaje_iva" class="form-label">Porcentaje de IVA (%) <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <input
                     type="number"
@@ -89,31 +91,31 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 >
             </fieldset>
 
-            <fieldset class="form-group form-group-full" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group form-group-full">
                 <label for="costo_despues_iva" class="form-label">
                     Costo Después de IVA
                 </label>
-                <div style="position: relative;">
-                    <input
-                        type="text"
-                        id="costo_despues_iva"
-                        class="form-control font-mono"
-                        placeholder="$ 0.00"
-                        value="<?= !empty($costoDespuesIva) ? '$ ' . number_format((float)$costoDespuesIva, 2, '.', ',') : '' ?>"
-                        readonly
-                    >
-                    <output style="position: absolute; right: 12px; top: 12px; font-size: 0.8rem; color: var(--brand-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">
-                        <?= Icon::render('lock', '', 14) ?>
-                        Calculado Automáticamente
-                    </output>
-                </div>
+                <input
+                    type="text"
+                    id="costo_despues_iva"
+                    class="form-control font-mono"
+                    placeholder="$ 0.00"
+                    value="<?= !empty($costoDespuesIva) ? '$ ' . number_format((float)$costoDespuesIva, 2, '.', ',') : '' ?>"
+                    aria-describedby="costo_despues_iva_ayuda"
+                    readonly
+                >
+                <small id="costo_despues_iva_ayuda" class="product-price-note">
+                    <?= Icon::render('lock', '', 14) ?>
+                    Calculado automáticamente
+                </small>
             </fieldset>
 
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="tiempo_preparacion" class="form-label">Tiempo de Preparación (Minutos) <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <input
                     type="number"
                     min="1"
+                    max="<?= Producto::TIEMPO_MAXIMO ?>"
                     id="tiempo_preparacion"
                     name="tiempo_preparacion"
                     class="form-control font-mono"
@@ -123,7 +125,7 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 >
             </fieldset>
 
-            <fieldset class="form-group" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group">
                 <label for="activo" class="form-label">Estado Operativo</label>
                 <select id="activo" name="activo" class="form-control">
                     <option value="1" <?= (!isset($producto['activo']) || (int)$producto['activo'] === 1) ? 'selected' : '' ?>>
@@ -135,13 +137,14 @@ $costoDespuesIva = $producto['costo_despues_iva'] ?? '';
                 </select>
             </fieldset>
 
-            <fieldset class="form-group form-group-full" style="border: none; padding: 0; margin: 0;">
+            <fieldset class="form-group form-group-full">
                 <label for="descripcion" class="form-label">Descripción Detallada <abbr title="Obligatorio" style="color: var(--color-danger); text-decoration: none;">*</abbr></label>
                 <textarea
                     id="descripcion"
                     name="descripcion"
                     class="form-control"
                     rows="3"
+                    maxlength="255"
                     style="height: auto; padding: 0.75rem;"
                     placeholder="Ingredientes principales, sugerencias de acompañamiento..."
                     required

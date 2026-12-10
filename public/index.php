@@ -136,8 +136,7 @@ $router->get('/api/health', function (Request $req): Response {
 // Rutas de Autenticación y Control de Sesión
 $router->get('/login', [AuthController::class, 'mostrarLogin']);
 $router->post('/login', [AuthController::class, 'login'], [CsrfMiddleware::class]);
-$router->get('/logout', [AuthController::class, 'logout']);
-$router->post('/logout', [AuthController::class, 'logout']);
+$router->post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class, CsrfMiddleware::class]);
 
 // Middlewares de protección para Módulo 1 (Rol 1: Administrador de Menús y Productos)
 $adminMiddleware = [AuthMiddleware::class, new RbacMiddleware(1)];
