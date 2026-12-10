@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Utils;
 
+use App\Config\Env;
+
 /**
  * Gestor seguro de sesiones HTTP con protección contra fijación de sesión y cookies endurecidas
  */
@@ -21,7 +23,8 @@ class Session
         }
 
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+            || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+            || Env::get('APP_ENV') === 'production';
 
         if (!headers_sent()) {
             // Configuración de endurecimiento de sesiones
@@ -38,6 +41,11 @@ class Session
             ]);
 
             if (session_status() === PHP_SESSION_NONE) {
+                if (Env::get('SESSION_STORE') === 'database') {
+                    $lifetime = Env::getInt('SESSION_LIFETIME', 7200);
+                    ini_set('session.gc_maxlifetime', (string) $lifetime);
+                    session_set_save_handler(new DatabaseSessionHandler($lifetime), true);
+                }
                 session_start();
             }
         } else {

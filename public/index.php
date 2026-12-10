@@ -29,6 +29,7 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
+use App\Config\Database;
 use App\Config\Env;
 use App\Controllers\AuthController;
 use App\Controllers\ClienteController;
@@ -48,6 +49,8 @@ if (file_exists($envFile)) {
     Env::load($envFile);
 }
 
+date_default_timezone_set((string) Env::get('APP_TIMEZONE', 'America/Bogota'));
+
 // 3. Configuración dinámica de errores según el entorno
 $isLocal = Env::get('APP_ENV', 'local') === 'local';
 $isDebug = Env::getBool('APP_DEBUG', true);
@@ -56,7 +59,7 @@ if ($isDebug || $isLocal) {
     error_reporting(E_ALL);
     ini_set('display_errors', '1');
 } else {
-    error_reporting(0);
+    error_reporting(E_ALL);
     ini_set('display_errors', '0');
 }
 
@@ -105,6 +108,22 @@ $router->get('/', function (Request $req): Response {
 
 // Endpoint de verificación de estado y salud del sistema
 $router->get('/api/health', function (Request $req): Response {
+    if (Env::get('SESSION_STORE') === 'database') {
+        try {
+            $connection = Database::getConnection();
+            $tables = $connection->query(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()
+                AND table_name IN ('rol', 'usuario', 'cliente', 'producto', 'menu', 'menu_producto', 'factura', 'detalle_factura')"
+            );
+            if ((int) $tables->fetchColumn() !== 8) {
+                return Response::json(['status' => 'degraded', 'database' => 'schema_incomplete'], 503);
+            }
+        } catch (Throwable $error) {
+            error_log($error->getMessage());
+            return Response::json(['status' => 'degraded', 'database' => 'unavailable'], 503);
+        }
+    }
+
     return Response::json([
         'status'    => 'ok',
         'sistema'   => 'Restaurante Comidas XYZ',

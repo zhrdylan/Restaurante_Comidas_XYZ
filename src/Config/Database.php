@@ -59,11 +59,19 @@ class Database
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES {$charset} COLLATE utf8mb4_0900_ai_ci, time_zone = '-05:00'"
+                PDO::ATTR_TIMEOUT           => 5,
             ];
 
+            $ca = Env::get('DB_SSL_CA');
+            if (is_string($ca) && $ca !== '') {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            }
+
             try {
-                self::$instance = new PDO($dsn, $user, $pass, $options);
+                $connection = new PDO($dsn, $user, $pass, $options);
+                $connection->exec("SET time_zone = '-05:00'");
+                self::$instance = $connection;
             } catch (PDOException $e) {
                 error_log("Error fatal de conexión PDO MySQL: " . $e->getMessage());
                 throw new RuntimeException(
