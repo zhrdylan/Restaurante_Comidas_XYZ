@@ -1,0 +1,245 @@
+/**
+ * Hoja de estilos para tiquete térmico fiscal
+ * Formato estándar de impresión para tirilla térmica de 80mm / 58mm
+ */
+
+body.ticket-body {
+  background-color: #F3F4F6;
+  margin: 0;
+  padding: 2rem 1rem;
+  font-family: 'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+  color: #111827;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.ticket-actions-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+.ticket-btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ticket-btn-print {
+  background-color: #0A6759;
+  color: #FFFFFF;
+}
+
+.ticket-btn-print:hover {
+  background-color: #074F44;
+}
+
+.ticket-btn-back {
+  background-color: #FFFFFF;
+  color: #374151;
+  border: 1px solid #D1D5DB;
+}
+
+.ticket-btn-back:hover {
+  background-color: #F9FAFB;
+}
+
+/* Contenedor del tiquete */
+.ticket-paper {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 380px;
+  padding: 1.75rem 1.25rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+  box-sizing: border-box;
+  color: #000000;
+}
+
+.ticket-header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.ticket-brand-logo {
+  max-height: 48px;
+  width: auto;
+  margin-bottom: 0.5rem;
+}
+
+.ticket-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 0.25rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ticket-meta {
+  font-size: 11px;
+  color: #374151;
+  margin: 0.15rem 0;
+}
+
+.ticket-divider-double {
+  border: none;
+  border-top: 2px dashed #000000;
+  margin: 0.75rem 0;
+}
+
+.ticket-divider-single {
+  border: none;
+  border-top: 1px dashed #4B5563;
+  margin: 0.6rem 0;
+}
+
+/* Caja de UUID v4 destacado */
+.ticket-uuid-box {
+  border: 1px solid #000000;
+  background: #F9FAFB;
+  padding: 0.5rem;
+  margin: 0.6rem 0;
+  text-align: center;
+}
+
+.ticket-uuid-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.ticket-uuid-value {
+  font-size: 11px;
+  font-weight: 800;
+  word-break: break-all;
+  display: block;
+}
+
+/* Datos de la factura y cliente */
+.ticket-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.ticket-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 0.25rem;
+}
+
+.ticket-info-label {
+  font-weight: 600;
+}
+
+/* Tabla de renglones */
+.ticket-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 11.5px;
+}
+
+.ticket-table th {
+  text-align: left;
+  border-bottom: 1px solid #000000;
+  padding: 0.3rem 0;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.ticket-table th.text-right,
+.ticket-table td.text-right {
+  text-align: right;
+}
+
+.ticket-table th.text-center,
+.ticket-table td.text-center {
+  text-align: center;
+}
+
+.ticket-table td {
+  padding: 0.35rem 0;
+  vertical-align: top;
+}
+
+.ticket-item-name {
+  font-weight: 600;
+}
+
+/* Totales e Impuestos */
+.ticket-totals-table {
+  width: 100%;
+  margin-top: 0.5rem;
+  font-size: 12px;
+}
+
+.ticket-totals-table td {
+  padding: 0.2rem 0;
+}
+
+.ticket-totals-table .total-row td {
+  font-size: 14px;
+  font-weight: 800;
+  padding: 0.4rem 0;
+  border-top: 2px dashed #000000;
+  border-bottom: 2px dashed #000000;
+}
+
+.ticket-footer {
+  text-align: center;
+  font-size: 10.5px;
+  margin-top: 1rem;
+  color: #374151;
+}
+
+/* REGLAS DE IMPRESIÓN TÉRMICA (@media print) */
+@media print {
+  body.ticket-body {
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #000000 !important;
+  }
+
+  .ticket-actions-bar {
+    display: none !important;
+  }
+
+  .ticket-paper {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 2mm !important;
+    margin: 0 auto !important;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}

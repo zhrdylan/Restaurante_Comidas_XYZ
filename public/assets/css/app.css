@@ -1,0 +1,87 @@
+/**
+ * Hoja de Estilos Globales - Comidas XYZ
+ */
+
+:root {
+    /* Identidad de Marca Oficial */
+    --brand-primary: #0A6759;
+    --brand-primary-dark: #074F44;
+    --brand-primary-light: #128271;
+    --brand-secondary: #00A878;
+    --brand-secondary-light: #34D399;
+    --brand-action: #FE6649;
+    --brand-action-hover: #E04B30;
+
+    /* Superficies y Fondos */
+    --bg-canvas: #FAF8F5;
+    --bg-surface: #FFFFFF;
+    --bg-surface-secondary: #F5F2EB;
+    --bg-sidebar: #081C16;
+    --bg-sidebar-active: #0F2922;
+
+    /* Textos y Contraste */
+    --text-main: #111827;
+    --text-muted: #4B5563;
+    --text-subtle: #6B7280;
+    --text-inverse: #F5F2EB;
+    --text-action: #FE6649;
+
+    /* Bordes y Sombras */
+    --border-light: #E5DFD7;
+    --border-dark: #1A3A31;
+    --border-focus: #00A878;
+    --shadow-sm: 0 1px 2px 0 rgba(10, 103, 89, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(10, 103, 89, 0.08), 0 2px 4px -1px rgba(10, 103, 89, 0.04);
+    --shadow-lg: 0 10px 15px -3px rgba(8, 28, 22, 0.12), 0 4px 6px -2px rgba(8, 28, 22, 0.05);
+
+    /* Estados Semánticos */
+    --color-success: #059669;
+    --color-success-bg: #ECFDF5;
+    --color-warning: #D97706;
+    --color-warning-bg: #FFFBEB;
+    --color-danger: #DC2626;
+    --color-danger-bg: #FEF2F2;
+    --color-info: #0284C7;
+    --color-info-bg: #F0F9FF;
+
+    /* Tipografías */
+    --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--brand-primary-dark);
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* Iconos Vectoriales Modernos (SVG) */
+.svg-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, stroke 0.15s ease;
+}
