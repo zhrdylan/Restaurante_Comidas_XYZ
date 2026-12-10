@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Config\Env;
 use App\Utils\Csrf;
 use App\Utils\Icon;
 use App\Utils\Security;
@@ -75,8 +76,9 @@ use App\Utils\Security;
         </button>
     </form>
 
+    <?php if (in_array(Env::get('APP_ENV', 'local'), ['local', 'development'], true)): ?>
     <section class="auth-demo-accounts" aria-label="Usuarios registrados en el sistema">
-        <h2 class="demo-accounts-title" style="font-size: 0.8125rem; font-weight: 700; margin: 0 0 0.85rem 0;">Usuarios Activos en Base de Datos (Clic para Rellenar)</h2>
+        <h2 class="demo-accounts-title" style="font-size: 0.8125rem; font-weight: 700; margin: 0 0 0.85rem 0;">Cuentas de ejemplo</h2>
         <div class="demo-cards-container">
             <button
                 type="button"
@@ -111,6 +113,7 @@ use App\Utils\Security;
             </button>
         </div>
     </section>
+    <?php endif; ?>
 
     <footer class="auth-footer">
         <small>Comidas XYZ &copy; <?= date('Y') ?> &bull; Sistema Centralizado de Menús y Facturación</small>
