@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Autocompletado rápido desde tarjetas de usuarios de prueba
+    // 2. Selección rápida de usuario
     const inputUsername = document.getElementById('username');
     const demoCards = document.querySelectorAll('.demo-account-card');
 
@@ -38,8 +38,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const pass = card.dataset.password;
 
             if (inputUsername && inputPassword) {
+                if (pass !== undefined) {
+                    inputPassword.value = pass;
+                } else if (inputUsername.value !== user) {
+                    inputPassword.value = '';
+                }
                 inputUsername.value = user;
-                inputPassword.value = pass;
 
                 inputUsername.classList.add('input-filled-flash');
                 inputPassword.classList.add('input-filled-flash');
