@@ -1,5 +1,3 @@
-SET SESSION tidb_enable_check_constraint = ON;
-
 CREATE TABLE IF NOT EXISTS rol (
     id_rol INT UNSIGNED AUTO_INCREMENT,
     nombre_rol VARCHAR(50) NOT NULL,
